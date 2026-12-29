@@ -17,14 +17,23 @@ interface ExamSimulatorProps {
 }
 
 type ExamModeConfig = {
-  id: 'quick' | 'half' | 'full';
+  id: 'quick' | 'half' | 'full' | 'cke';
   title: string;
   count: number;
   minutes: number;
   description: string;
+  onlyCke?: boolean;
 };
 
 const EXAM_MODES: ExamModeConfig[] = [
+  {
+    id: 'cke',
+    title: 'Arkusze CKE (A.68 / AU.68 / EKA.01)',
+    count: 25,
+    minutes: 35,
+    description: 'Pytania z oficjalnych sesji pisemnych i praktycznych',
+    onlyCke: true,
+  },
   {
     id: 'quick',
     title: 'Szybki sprawdzian',
@@ -37,7 +46,7 @@ const EXAM_MODES: ExamModeConfig[] = [
     title: 'Półegzamin CKE',
     count: 20,
     minutes: 30,
-    description: 'Przekrój ze wszystkich 6 działów',
+    description: 'Przekrój ze wszystkich 7 działów',
   },
   {
     id: 'full',
@@ -57,6 +66,7 @@ interface ExamQuestionItem {
   correctIndex: number;
   explanation: string;
   legalRef?: string;
+  source?: string;
 }
 
 function buildExamPool(): ExamQuestionItem[] {
@@ -72,6 +82,7 @@ function buildExamPool(): ExamQuestionItem[] {
         correctIndex: m.correctIndex,
         explanation: m.explanation,
         legalRef: m.legalRef,
+        source: m.source,
       });
     } else if (q.type === 'fill_blank') {
       items.push({
@@ -82,6 +93,7 @@ function buildExamPool(): ExamQuestionItem[] {
         correctIndex: q.options.indexOf(q.correctOption),
         explanation: q.explanation,
         legalRef: q.legalRef,
+        source: q.source,
       });
     } else if (q.type === 'true_false') {
       items.push({
@@ -92,6 +104,7 @@ function buildExamPool(): ExamQuestionItem[] {
         correctIndex: q.correct ? 0 : 1,
         explanation: q.explanation,
         legalRef: q.legalRef,
+        source: q.source,
       });
     }
   }
@@ -159,7 +172,8 @@ export function ExamSimulator({ state, onFinishExam }: ExamSimulatorProps) {
   }, [stage, remainingSec, submitExam]);
 
   const startExam = (config: ExamModeConfig) => {
-    const chosen = shuffleArray(pool).slice(0, Math.min(config.count, pool.length));
+    const sourcePool = config.onlyCke ? pool.filter((q) => Boolean(q.source)) : pool;
+    const chosen = shuffleArray(sourcePool).slice(0, Math.min(config.count, sourcePool.length));
     setExamQuestions(chosen);
     setAnswers({});
     setFlagged({});
@@ -171,6 +185,7 @@ export function ExamSimulator({ state, onFinishExam }: ExamSimulatorProps) {
   };
 
   if (stage === 'setup') {
+    const ckeCount = pool.filter((q) => Boolean(q.source)).length;
     return (
       <div className="w-full max-w-[740px] mx-auto px-4 py-6 pb-28 lg:pb-16">
         <div className="rounded-3xl border-2 border-[#E5E7EB] bg-[#F9FAFB] p-6 flex flex-col sm:flex-row items-center gap-5 mb-7">
@@ -180,41 +195,46 @@ export function ExamSimulator({ state, onFinishExam }: ExamSimulatorProps) {
               Symulator egzaminu CKE EKA.01
             </h1>
             <p className="text-sm text-[#4B5563] mt-1.5 leading-relaxed">
-              Prawdziwy test pisemny to 40 pytań w 60 minut. Wynik pozytywny wymaga uzyskania minimum 50% poprawnych odpowiedzi. Błędne odpowiedzi trafią automatycznie do Twoich Powtórek.
+              Prawdziwy test pisemny to 40 pytań w 60 minut (próg zdania: 50%). Możesz wybrać też dedykowany tryb z pytaniami z oficjalnych arkuszy CKE (A.68 / AU.68 / EKA.01).
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          {EXAM_MODES.map((mode) => (
-            <div
-              key={mode.id}
-              className="rounded-2xl border-2 border-[#E5E7EB] bg-white p-5 flex flex-col justify-between gap-4"
-            >
-              <div>
-                <h2 className="font-display text-lg font-extrabold text-[#1F2937]">
-                  {mode.title}
-                </h2>
-                <p className="text-xs font-semibold text-[#6B7280] mt-1 tabular-nums">
-                  {mode.count} pytań · {mode.minutes} min
-                </p>
-                <p className="text-sm text-[#4B5563] mt-3 leading-snug">
-                  {mode.description}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => startExam(mode)}
-                className={`btn-tactile w-full py-2.5 rounded-2xl border-b-4 text-white font-display font-bold text-sm ${
-                  mode.id === 'full'
-                    ? 'bg-[#58CC02] border-[#46A302] hover:bg-[#4FBB00]'
-                    : 'bg-[#1CB0F6] border-[#1899D6] hover:bg-[#14A3E8]'
-                }`}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          {EXAM_MODES.map((mode) => {
+            const availableCount = mode.onlyCke ? Math.min(mode.count, ckeCount) : mode.count;
+            const btnClass =
+              mode.id === 'cke'
+                ? 'bg-[#4F46E5] border-[#3730A3] hover:bg-[#4338CA]'
+                : mode.id === 'full'
+                ? 'bg-[#58CC02] border-[#46A302] hover:bg-[#4FBB00]'
+                : 'bg-[#1CB0F6] border-[#1899D6] hover:bg-[#14A3E8]';
+            return (
+              <div
+                key={mode.id}
+                className="rounded-2xl border-2 border-[#E5E7EB] bg-white p-5 flex flex-col justify-between gap-4"
               >
-                Rozpocznij
-              </button>
-            </div>
-          ))}
+                <div>
+                  <h2 className="font-display text-lg font-extrabold text-[#1F2937]">
+                    {mode.title}
+                  </h2>
+                  <p className="text-xs font-semibold text-[#6B7280] mt-1 tabular-nums">
+                    {availableCount} pytań · {mode.minutes} min
+                  </p>
+                  <p className="text-sm text-[#4B5563] mt-3 leading-snug">
+                    {mode.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => startExam(mode)}
+                  className={`btn-tactile w-full py-2.5 rounded-2xl border-b-4 text-white font-display font-bold text-sm ${btnClass}`}
+                >
+                  Rozpocznij
+                </button>
+              </div>
+            );
+          })}
         </div>
 
         {state.examHistory.length > 0 && (
@@ -303,10 +323,15 @@ export function ExamSimulator({ state, onFinishExam }: ExamSimulatorProps) {
         {/* Question Card */}
         {q && (
           <div className="rounded-3xl border-2 border-[#E5E7EB] bg-white p-5 sm:p-6 mb-5">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <span className="text-xs font-bold text-[#1899D6]">
-                {UNITS.find((u) => u.id === q.unitId)?.title ?? 'EKA.01'}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold">
+                <span className="text-[#1899D6]">
+                  {UNITS.find((u) => u.id === q.unitId)?.title ?? 'EKA.01'}
+                </span>
+                {q.source ? (
+                  <span className="text-[#4F46E5] font-semibold">· {q.source}</span>
+                ) : null}
+              </div>
               <button
                 type="button"
                 onClick={() =>
@@ -569,6 +594,7 @@ export function ExamSimulator({ state, onFinishExam }: ExamSimulatorProps) {
                   <p className="text-xs text-[#4B5563] mt-1.5 leading-relaxed">
                     {q.explanation}
                     {q.legalRef ? ` (${q.legalRef})` : ''}
+                    {q.source ? ` · ${q.source}` : ''}
                   </p>
                 </div>
               </div>

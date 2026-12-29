@@ -442,8 +442,8 @@ export function LessonPlayer({
             key={`${currentIdx}-${currentQ.id}`}
             className="w-full max-w-2xl mx-auto pt-4 sm:pt-8 animate-duo-slide-up"
           >
-            {/* Subtle mode/combo line */}
-            <div className="flex items-center gap-2 text-xs font-bold mb-2 min-h-[18px]">
+            {/* Subtle mode/combo + source line */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold mb-2 min-h-[18px]">
               {currentEntry.isRetry ? (
                 <span className="inline-flex items-center gap-1 text-[#D97706]">
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -457,6 +457,11 @@ export function LessonPlayer({
               ) : (
                 <span className="text-[#6B7280]">{session.title}</span>
               )}
+              {currentQ.source ? (
+                <span className="text-[#4F46E5] font-semibold">
+                  · {currentQ.source}
+                </span>
+              ) : null}
             </div>
 
             <h2 className="font-display text-2xl sm:text-[26px] font-extrabold text-[#1F2937] leading-snug mb-6">
@@ -801,6 +806,11 @@ export function LessonPlayer({
                       {currentQ.legalRef ? (
                         <span className="font-mono text-xs opacity-85 ml-1.5">
                           ({currentQ.legalRef})
+                        </span>
+                      ) : null}
+                      {currentQ.source ? (
+                        <span className="text-xs font-semibold opacity-80 ml-1.5">
+                          · {currentQ.source}
                         </span>
                       ) : null}
                     </p>

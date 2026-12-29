@@ -15,6 +15,7 @@ export interface BaseQuestion {
   prompt: string;
   explanation: string;
   legalRef?: string;
+  source?: string;
 }
 
 export interface MultipleChoiceQuestion extends BaseQuestion {

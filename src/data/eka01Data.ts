@@ -1,9 +1,14 @@
 import { Flashcard, Question, Unit, UserState } from '../types';
 import { QUESTIONS_PART_1 } from './questionsPart1';
 import { QUESTIONS_PART_2 } from './questionsPart2';
+import { CKE_QUESTIONS } from './ckeQuestions';
 import { getTodayActivity } from '../utils/storage';
 
-export const ALL_QUESTIONS: Question[] = [...QUESTIONS_PART_1, ...QUESTIONS_PART_2];
+export const ALL_QUESTIONS: Question[] = [
+  ...QUESTIONS_PART_1,
+  ...QUESTIONS_PART_2,
+  ...CKE_QUESTIONS,
+];
 
 export const QUESTION_BY_ID: Record<string, Question> = Object.fromEntries(
   ALL_QUESTIONS.map((q) => [q.id, q])
@@ -409,6 +414,130 @@ export const UNITS: Unit[] = [
           { label: 'Odległość oczu od ekranu', value: '400–750 mm' },
           { label: 'Przerwa po 1 godz. pracy', value: 'Min. 5 minut (wliczana do czasu pracy)' },
           { label: 'Ustawienie do okna', value: 'Bokiem do okna (bez olśnień)' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'u7',
+    number: 7,
+    title: 'Arkusze CKE (A.68 / AU.68 / EKA.01)',
+    shortTitle: 'CKE',
+    description: 'Oficjalne pytania A.68/AU.68 i zadania praktyczne EKA.01 (2022–2025)',
+    color: {
+      primary: '#4F46E5',
+      dark: '#3730A3',
+      soft: '#EEF2FF',
+      text: '#3730A3',
+      ring: '#4F46E5',
+    },
+    lessons: [
+      {
+        id: 'u7-l1',
+        unitId: 'u7',
+        title: 'Akty i wady decyzji',
+        subtitle: 'A.68-SG-25.01, AU.68-SG-22.06 i art. 156 KPA',
+        questionIds: [
+          'cke-l1-q1',
+          'cke-l1-q2',
+          'cke-l1-q3',
+          'cke-l1-q4',
+          'cke-l1-q5',
+          'cke-l1-q6',
+          'cke-l1-q7',
+          'cke-l1-q8',
+        ],
+        xpReward: 30,
+        icon: 'stamp',
+      },
+      {
+        id: 'u7-l2',
+        unitId: 'u7',
+        title: 'Ustrój i organy',
+        subtitle: 'Sejmik, sołectwo, MPZP, SKO i nadzór',
+        questionIds: [
+          'cke-l2-q1',
+          'cke-l2-q2',
+          'cke-l2-q3',
+          'cke-l2-q4',
+          'cke-l2-q5',
+          'cke-l2-q6',
+          'cke-l2-q7',
+          'cke-l2-q8',
+        ],
+        xpReward: 30,
+        icon: 'building',
+      },
+      {
+        id: 'u7-l3',
+        unitId: 'u7',
+        title: 'Procedura i terminy KPA',
+        subtitle: 'Awizo art. 44, braki art. 64 i zrzeczenie art. 127a',
+        questionIds: [
+          'cke-l3-q1',
+          'cke-l3-q2',
+          'cke-l3-q3',
+          'cke-l3-q4',
+          'cke-l3-q5',
+          'cke-l3-q6',
+          'cke-l3-q7',
+          'cke-l3-q8',
+        ],
+        xpReward: 30,
+        icon: 'clock',
+      },
+      {
+        id: 'u7-l4',
+        unitId: 'u7',
+        title: 'Zadania praktyczne EKA.01',
+        subtitle: 'Oficjalne arkusze 2022–2024: WUP, taxi, przedszkole',
+        questionIds: [
+          'cke-l4-q1',
+          'cke-l4-q2',
+          'cke-l4-q3',
+          'cke-l4-q4',
+          'cke-l4-q5',
+          'cke-l4-q6',
+          'cke-l4-q7',
+          'cke-l4-q8',
+        ],
+        xpReward: 35,
+        icon: 'award',
+      },
+    ],
+    guideSections: [
+      {
+        title: 'Skąd pochodzą pytania w tym dziale?',
+        summary:
+          'CKE nie publikuje plików PDF części pisemnej kwalifikacji EKA.01, ponieważ egzamin pisemny odbywa się elektronicznie na komputerze. Równoważne kwalifikacje A.68 i AU.68 mają dokładnie ten sam zakres (Obsługa klienta w jednostkach administracji).',
+        rows: [
+          {
+            label: 'A.68 / AU.68 (pisemne PDF)',
+            value: 'Oficjalne arkusze testowe CKE z kluczami odpowiedzi',
+            note: 'Np. A.68-SG-25.01, AU.68-SG-22.06',
+          },
+          {
+            label: 'EKA.01 (praktyczne PDF)',
+            value: 'Oficjalne arkusze praktyczne CKE/OKE (180 min, próg 75%)',
+            note: 'Czerwiec 2022, 2023, 2024',
+          },
+          {
+            label: 'Próg zdawalności',
+            value: '50% część pisemna · 75% część praktyczna',
+            note: '40 pytań w 60 min (test)',
+          },
+        ],
+        tip: 'Każde pytanie w tym dziale ma podpisane dokładne źródło (arkusz lub dział podstawy CKE).',
+      },
+      {
+        title: 'Najczęstsze zagadnienia z sesji praktycznych EKA.01',
+        summary: 'W każdym arkuszu praktycznym pojawiają się podobne dokumenty urzędowe:',
+        bullets: [
+          'Spis spraw i poprawny znak sprawy: [komórka].[JRWA].[nr].[rok]',
+          'Weryfikacja kompletności wniosku i załączników (np. legalizacja taksometru, statut przedszkola)',
+          'Wezwanie do usunięcia braków formalnych (art. 64 § 2 KPA, min. 7 dni)',
+          'Projekt decyzji administracyjnej (art. 107 KPA) lub zaświadczenia',
+          'Metryka sprawy (art. 66a KPA) — kto, kiedy i jaką czynność wykonał',
         ],
       },
     ],
