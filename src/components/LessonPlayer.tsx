@@ -61,9 +61,9 @@ export function LessonPlayer({
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [orderedIndices, setOrderedIndices] = useState<number[]>([]);
 
-  // Match pairs state
-  const [matchedLefts, setMatchedLefts] = useState<string[]>([]);
-  const [activeLeft, setActiveLeft] = useState<string | null>(null);
+  // Match pairs state (tracked by unique pair index)
+  const [matchedIndices, setMatchedIndices] = useState<number[]>([]);
+  const [activeLeftIdx, setActiveLeftIdx] = useState<number | null>(null);
   const [wrongPairKey, setWrongPairKey] = useState<string | null>(null);
   const [pairMistakes, setPairMistakes] = useState(0);
 
@@ -91,7 +91,9 @@ export function LessonPlayer({
   // Shuffled options for match_pairs & order_steps keyed to current question index
   const shuffledRightPairs = useMemo(() => {
     if (!currentQ || currentQ.type !== 'match_pairs') return [];
-    return shuffleArray(currentQ.pairs.map((p) => p.right));
+    return shuffleArray(
+      currentQ.pairs.map((p, pairIdx) => ({ text: p.right, pairIdx }))
+    );
   }, [currentQ, currentIdx]);
 
   const shuffledSteps = useMemo(() => {
@@ -105,8 +107,8 @@ export function LessonPlayer({
     setSelectedBool(null);
     setSelectedWord(null);
     setOrderedIndices([]);
-    setMatchedLefts([]);
-    setActiveLeft(null);
+    setMatchedIndices([]);
+    setActiveLeftIdx(null);
     setWrongPairKey(null);
     setPairMistakes(0);
     setStatus('idle');
@@ -126,9 +128,9 @@ export function LessonPlayer({
       case 'order_steps':
         return orderedIndices.length === currentQ.steps.length;
       case 'match_pairs':
-        return matchedLefts.length === currentQ.pairs.length;
+        return matchedIndices.length === currentQ.pairs.length;
     }
-  }, [currentQ, selectedChoice, selectedBool, selectedWord, orderedIndices, matchedLefts]);
+  }, [currentQ, selectedChoice, selectedBool, selectedWord, orderedIndices, matchedIndices]);
 
   const evaluateCurrent = useCallback(() => {
     if (!currentQ || status !== 'idle' || !canCheck) return;
@@ -240,23 +242,22 @@ export function LessonPlayer({
     setQueue((prev) => [...prev, { question: currentQ, isRetry: true }]);
   };
 
-  // Match pair tap logic
-  const handleSelectLeft = (leftVal: string) => {
-    if (status !== 'idle' || matchedLefts.includes(leftVal)) return;
+  // Match pair tap logic (uses unique pair indices so matching never breaks)
+  const handleSelectLeft = (pairIdx: number) => {
+    if (status !== 'idle' || matchedIndices.includes(pairIdx)) return;
     playSound('select', soundEnabled);
-    setActiveLeft(activeLeft === leftVal ? null : leftVal);
+    setActiveLeftIdx(activeLeftIdx === pairIdx ? null : pairIdx);
   };
 
-  const handleSelectRight = (rightVal: string) => {
+  const handleSelectRight = (rightPairIdx: number) => {
     if (status !== 'idle' || !currentQ || currentQ.type !== 'match_pairs') return;
-    const ownerPair = currentQ.pairs.find((p) => p.right === rightVal);
-    if (!ownerPair || matchedLefts.includes(ownerPair.left)) return;
-    if (!activeLeft) return;
+    if (matchedIndices.includes(rightPairIdx)) return;
+    if (activeLeftIdx === null) return;
 
-    if (ownerPair.left === activeLeft) {
-      const nextMatched = [...matchedLefts, ownerPair.left];
-      setMatchedLefts(nextMatched);
-      setActiveLeft(null);
+    if (rightPairIdx === activeLeftIdx) {
+      const nextMatched = [...matchedIndices, activeLeftIdx];
+      setMatchedIndices(nextMatched);
+      setActiveLeftIdx(null);
       playSound('match', soundEnabled);
 
       // Auto-resolve when all pairs matched!
@@ -280,11 +281,11 @@ export function LessonPlayer({
       }
     } else {
       setPairMistakes((m) => m + 1);
-      setWrongPairKey(`${activeLeft}|${rightVal}`);
+      setWrongPairKey(`${activeLeftIdx}|${rightPairIdx}`);
       playSound('wrong', soundEnabled);
       setTimeout(() => {
         setWrongPairKey(null);
-        setActiveLeft(null);
+        setActiveLeftIdx(null);
       }, 420);
     }
   };
@@ -613,17 +614,17 @@ export function LessonPlayer({
             {currentQ.type === 'match_pairs' && (
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div className="flex flex-col gap-3">
-                  {currentQ.pairs.map((pair) => {
-                    const matched = matchedLefts.includes(pair.left);
-                    const selected = activeLeft === pair.left;
-                    const wrong = wrongPairKey?.startsWith(`${pair.left}|`);
+                  {currentQ.pairs.map((pair, pairIdx) => {
+                    const matched = matchedIndices.includes(pairIdx);
+                    const selected = activeLeftIdx === pairIdx;
+                    const wrong = wrongPairKey?.startsWith(`${pairIdx}|`);
 
                     return (
                       <button
-                        key={pair.left}
+                        key={pairIdx}
                         type="button"
                         disabled={matched || status !== 'idle'}
-                        onClick={() => handleSelectLeft(pair.left)}
+                        onClick={() => handleSelectLeft(pairIdx)}
                         className={`btn-tactile min-h-[64px] px-3.5 py-3 rounded-2xl border-2 border-b-4 text-sm sm:text-[15px] font-bold leading-snug text-center transition-colors ${
                           matched
                             ? 'bg-[#F0FCE6] border-[#B6E88D] text-[#58A700] opacity-75'
@@ -641,17 +642,16 @@ export function LessonPlayer({
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  {shuffledRightPairs.map((rightVal) => {
-                    const owner = currentQ.pairs.find((p) => p.right === rightVal);
-                    const matched = Boolean(owner && matchedLefts.includes(owner.left));
-                    const wrong = wrongPairKey?.endsWith(`|${rightVal}`);
+                  {shuffledRightPairs.map((item) => {
+                    const matched = matchedIndices.includes(item.pairIdx);
+                    const wrong = wrongPairKey?.endsWith(`|${item.pairIdx}`);
 
                     return (
                       <button
-                        key={rightVal}
+                        key={item.pairIdx}
                         type="button"
                         disabled={matched || status !== 'idle'}
-                        onClick={() => handleSelectRight(rightVal)}
+                        onClick={() => handleSelectRight(item.pairIdx)}
                         className={`btn-tactile min-h-[64px] px-3.5 py-3 rounded-2xl border-2 border-b-4 text-sm sm:text-[15px] font-semibold leading-snug text-center transition-colors ${
                           matched
                             ? 'bg-[#F0FCE6] border-[#B6E88D] text-[#58A700] opacity-75'
@@ -660,7 +660,7 @@ export function LessonPlayer({
                             : 'bg-white border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]'
                         }`}
                       >
-                        {rightVal}
+                        {item.text}
                       </button>
                     );
                   })}

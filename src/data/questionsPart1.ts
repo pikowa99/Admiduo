@@ -285,10 +285,10 @@ export const QUESTIONS_PART_1: Question[] = [
       { left: 'Dowody znane z urzędu', right: 'Niezwłocznie' },
       { left: 'Postępowanie wyjaśniające', right: 'Do 1 miesiąca' },
       { left: 'Sprawa szczególnie skomplikowana', right: 'Do 2 miesięcy' },
-      { left: 'Postępowanie odwoławcze', right: 'Do 1 miesiąca' },
+      { left: 'Wydanie zaświadczenia', right: 'Do 7 dni' },
     ],
-    explanation: 'To najczęściej sprawdzana tabela terminów na egzaminie EKA.01.',
-    legalRef: 'Art. 35 KPA',
+    explanation: 'To najczęściej sprawdzana tabela terminów na egzaminie EKA.01 (art. 35 oraz art. 217 § 3 KPA).',
+    legalRef: 'Art. 35 i 217 KPA',
   },
   {
     id: 'u2-l2-q3',
