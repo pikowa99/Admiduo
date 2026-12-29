@@ -7,6 +7,7 @@ import {
   User,
 } from 'lucide-react';
 import { NavTab } from '../types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -77,8 +78,9 @@ export function Sidebar({ activeTab, onSelectTab, mistakeCount }: SidebarProps) 
           })}
         </nav>
 
-        <div className="mt-auto px-3 pt-4 border-t border-[#F3F4F6]">
-          <p className="text-xs font-semibold text-[#6B7280] leading-relaxed">
+        <div className="mt-auto px-2 pt-4 border-t border-[#F3F4F6] flex flex-col gap-3">
+          <PWAInstallButton fullWidth />
+          <p className="text-xs font-semibold text-[#6B7280] leading-relaxed px-1">
             Kwalifikacja EKA.01 · Obsługa klienta w jednostkach administracji
           </p>
         </div>

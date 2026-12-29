@@ -14,6 +14,7 @@ import { ACHIEVEMENTS, ALL_LESSONS } from '../data/eka01Data';
 import { MascotFrame, UserState } from '../types';
 import { formatMsToMmSs, getTodayKey } from '../utils/storage';
 import { FRAME_STYLES, MascotImage } from './MascotImage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface ShopViewProps {
   state: UserState;
@@ -211,6 +212,9 @@ export function ProfileView({
               className="h-full bg-[#58CC02] rounded-full transition-all duration-300"
               style={{ width: `${coursePct}%` }}
             />
+          </div>
+          <div className="mt-4 flex justify-center sm:justify-start">
+            <PWAInstallButton compact />
           </div>
         </div>
       </section>

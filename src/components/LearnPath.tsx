@@ -23,6 +23,7 @@ import {
 import { ALL_LESSONS, UNITS } from '../data/eka01Data';
 import { LessonIconName, LessonMeta, Unit, UserState } from '../types';
 import { MascotImage } from './MascotImage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 const LESSON_ICONS: Record<LessonIconName, typeof BookOpen> = {
   scale: Scale,
@@ -108,6 +109,10 @@ export function LearnPath({
             {state.xp}
           </span>
         </div>
+      </div>
+
+      <div className="lg:hidden mb-4 flex justify-end">
+        <PWAInstallButton compact />
       </div>
 
       {/* Friendly Welcome Greeting Strip on Fresh Start */}

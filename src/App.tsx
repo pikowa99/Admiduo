@@ -30,6 +30,7 @@ import { LearnPath } from './components/LearnPath';
 import { LessonPlayer } from './components/LessonPlayer';
 import { FRAME_STYLES } from './components/MascotImage';
 import { PracticeView } from './components/PracticeView';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { RightRail } from './components/RightRail';
 import { ProfileView, ShopView } from './components/ShopAndProfile';
 import { Sidebar } from './components/Sidebar';
@@ -417,6 +418,9 @@ export default function App() {
           {toast}
         </div>
       )}
+
+      {/* Offline Connectivity Banner */}
+      <OfflineIndicator />
     </div>
   );
 }
