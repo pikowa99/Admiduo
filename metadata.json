@@ -1,0 +1,6 @@
+{
+  "name": "AdmiGo — Nauka EKA.01",
+  "description": "Interaktywna aplikacja w stylu Duolingo do nauki do egzaminu zawodowego z administracji (kwalifikacja EKA.01 — Obsługa klienta w jednostkach administracji).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
