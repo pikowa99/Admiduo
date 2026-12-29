@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Award } from 'lucide-react';
 import { MascotFrame } from '../types';
+import mascotHappy from '../assets/images/mascot_happy_1798567348798.jpg';
+import mascotCelebrate from '../assets/images/mascot_celebrate_1798567348626.jpg';
+import mascotEncourage from '../assets/images/mascot_encourage_1798567350530.jpg';
+import mascotExam from '../assets/images/mascot_exam_1798567350534.jpg';
 
 export type MascotMood = 'happy' | 'celebrate' | 'encourage' | 'exam';
 
 const MASCOT_URLS: Record<MascotMood, string> = {
-  happy: '/src/assets/images/mascot_happy_1798567348798.jpg',
-  celebrate: '/src/assets/images/mascot_celebrate_1798567348626.jpg',
-  encourage: '/src/assets/images/mascot_encourage_1798567350530.jpg',
-  exam: '/src/assets/images/mascot_exam_1798567350534.jpg',
+  happy: mascotHappy,
+  celebrate: mascotCelebrate,
+  encourage: mascotEncourage,
+  exam: mascotExam,
 };
 
 const MASCOT_ALTS: Record<MascotMood, string> = {
